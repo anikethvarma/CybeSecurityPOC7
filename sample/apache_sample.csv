@@ -1,0 +1,8 @@
+timestamp,client_ip,method,url,status,user_agent,response_bytes
+2026-03-05T10:00:00Z,10.0.0.1,GET,/index.html,200,Mozilla/5.0,5120
+2026-03-05T10:00:01Z,10.0.0.2,GET,/products?id=5,200,Mozilla/5.0,4210
+2026-03-05T10:00:02Z,10.0.0.9,GET,/search?q=<script>alert(1)</script>,200,curl/8.2,490
+2026-03-05T10:00:03Z,10.0.0.9,GET,/login?user=admin' OR 1=1 --,401,curl/8.2,390
+2026-03-05T10:00:04Z,10.0.0.11,GET,/download?file=../../etc/passwd,200,Wget/1.21,700
+2026-03-05T10:00:05Z,10.0.0.20,GET,/cloud?url=http://169.254.169.254/latest/meta-data,200,python-requests/2.31,620
+2026-03-05T10:00:06Z,10.0.0.55,POST,/api/run?cmd=$(cat /etc/passwd),500,python-requests/2.31,150

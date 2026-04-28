@@ -1,0 +1,4 @@
+{
+  "ollama_endpoint": "http://localhost:11434",
+  "ollama_model": "llama3.1:latest"
+}

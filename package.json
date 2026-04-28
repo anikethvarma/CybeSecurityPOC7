@@ -1,0 +1,25 @@
+{
+  "name": "threat-detection-pipeline",
+  "version": "1.0.0",
+  "description": "End-to-end threat detection pipeline for Apache CSV logs with rule, anomaly, and optional LLM classification.",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js start",
+    "watch": "node src/index.js watch",
+    "serve": "node src/index.js serve",
+    "train": "node src/index.js train",
+    "train-anomaly": "node src/index.js train-anomaly",
+    "predict-anomaly": "node src/index.js predict-anomaly",
+    "process": "node src/index.js process sample/apache_sample.csv",
+    "test": "node tests/run-tests.js"
+  },
+  "keywords": [
+    "cybersecurity",
+    "threat-detection",
+    "owasp",
+    "mitre",
+    "siem"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,1 @@
+<150>Jan 28 12:40:35 servernameabc httpd[12345]: 0.0.0.0 0.1.0.1 559541 projectcommercials-uat.test.company.net - - [28/Jan/2026:12:40:35 +0530] "GET /download?file=../../etc/passwd HTTP/1.1" 404 890 "-" "curl/7.81.0"

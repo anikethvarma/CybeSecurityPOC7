@@ -1,0 +1,438 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Threat Console (Ollama)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/modern-normalize/2.0.0/modern-normalize.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #0b1220;
+      --panel: #111827;
+      --panel-2: #0b1629;
+      --line: #1f2937;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #1b9aaa;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      margin: 0;
+      padding: 20px;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #22314a 0%, transparent 60%),
+        radial-gradient(1000px 400px at 110% -5%, #123a44 0%, transparent 55%),
+        linear-gradient(120deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+    }
+    .shell { max-width: 1200px; margin: 0 auto; }
+    h1 { margin: 0 0 12px; letter-spacing: 0.02em; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    th { text-align: left; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 12px; }
+    .pill { display: inline-flex; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .sev-Critical { background: #fee2e2; color: #b91c1c; }
+    .sev-High { background: #ffedd5; color: #c2410c; }
+    .sev-Medium { background: #e0f2fe; color: #075985; }
+    .sev-Low { background: #e2e8f0; color: #0f172a; }
+    input, select, button, textarea { background: #0b1220; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+    button { cursor: pointer; font-weight: 700; background: linear-gradient(120deg, #1b9aaa, #2563eb); color: #fff; border: none; }
+    .row:hover { background: var(--panel-2); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    textarea { width: 100%; min-height: 120px; font-family: 'IBM Plex Mono', monospace; }
+    .actions { display: flex; gap: 6px; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #0b1220;
+      color: var(--muted);
+    }
+    .inline-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    details summary { cursor: pointer; color: var(--accent); }
+    pre {
+      white-space: pre-wrap;
+      font-size: 12px;
+      color: var(--muted);
+      background: #0b1220;
+      border: 1px solid var(--line);
+      padding: 8px;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+    .fb-btn { font-size: 11px; padding: 5px 8px; border-radius: 8px; }
+    .fb-tp { background: #16a34a; }
+    .fb-fp { background: #dc2626; }
+    .fb-fn { background: #f59e0b; color: #111827; }
+    .note { width: 160px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <h1>Threat Console (Ollama)</h1>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Raw log (single or multi-line)</div>
+          <textarea id="raw"></textarea>
+          <div class="controls" style="margin-top:8px;">
+            <button id="detectRaw">Detect</button>
+            <span class="muted" id="detectStatus"></span>
+          </div>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Upload log file</div>
+          <input id="file" type="file" />
+          <div class="controls" style="margin-top:8px;">
+            <button id="detectFile">Detect File</button>
+            <span class="muted" id="fileStatus"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="margin-bottom:6px;">Missed Detection (FN)</div>
+      <div class="grid">
+        <div>
+          <textarea id="fnRaw" placeholder="Paste the raw log that was missed"></textarea>
+        </div>
+        <div>
+          <div class="controls" style="margin-bottom:8px;">
+            <select id="fnThreat"></select>
+            <select id="fnSeverity">
+              <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+            </select>
+            <input id="fnNotes" placeholder="notes" />
+            <button id="fnSubmit" class="fb-fn">Submit FN</button>
+          </div>
+          <span class="muted" id="fnStatus"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="margin-bottom:6px;">Ollama Runtime Settings</div>
+      <div class="controls">
+        <input id="ollamaEndpoint" placeholder="Ollama endpoint" />
+        <input id="ollamaModel" placeholder="Ollama model" />
+        <button id="saveRuntime">Save Settings</button>
+        <span class="muted" id="runtimeStatus"></span>
+      </div>
+      <div class="muted" style="margin-top:6px;">Ollama-only mode. Defaults to llama3.1:latest.</div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <input id="search" placeholder="search text" />
+        <select id="viewMode">
+          <option value="detections">Detections</option>
+          <option value="events">All Events</option>
+          <option value="clean">Non-threats only</option>
+        </select>
+        <select id="severity">
+          <option value="">All severities</option>
+          <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+        <select id="threat">
+          <option value="">All threats</option>
+        </select>
+        <button id="refresh">Refresh</button>
+        <span class="tag" id="memoryTag">Memory: 0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="muted" id="meta">Loading…</div>
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Title</th><th>Threat</th><th>Severity</th><th>Source IP</th><th>File</th><th>Raw Log</th><th>Feedback</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+const rowsEl = document.getElementById('rows');
+const metaEl = document.getElementById('meta');
+const severityEl = document.getElementById('severity');
+const threatEl = document.getElementById('threat');
+const viewModeEl = document.getElementById('viewMode');
+const searchEl = document.getElementById('search');
+const refreshBtn = document.getElementById('refresh');
+const rawEl = document.getElementById('raw');
+const detectRawBtn = document.getElementById('detectRaw');
+const detectFileBtn = document.getElementById('detectFile');
+const fileEl = document.getElementById('file');
+const detectStatus = document.getElementById('detectStatus');
+const fileStatus = document.getElementById('fileStatus');
+const memoryTag = document.getElementById('memoryTag');
+const fnRaw = document.getElementById('fnRaw');
+const fnThreat = document.getElementById('fnThreat');
+const fnSeverity = document.getElementById('fnSeverity');
+const fnNotes = document.getElementById('fnNotes');
+const fnSubmit = document.getElementById('fnSubmit');
+const fnStatus = document.getElementById('fnStatus');
+const ollamaEndpointEl = document.getElementById('ollamaEndpoint');
+const ollamaModelEl = document.getElementById('ollamaModel');
+const saveRuntimeBtn = document.getElementById('saveRuntime');
+const runtimeStatus = document.getElementById('runtimeStatus');
+let data = [];
+
+const THREATS = [
+  "Cross-Site Scripting (XSS)",
+  "Sensitive Information Disclosure",
+  "Broken Authentication",
+  "Server-Side Template Injection (SSTI)",
+  "Path Traversal",
+  "OS Command Injection",
+  "CSRF",
+  "Rate Limiting Bypass",
+  "IDOR",
+  "Clickjacking",
+  "Insecure Input Validation",
+  "Open Redirect",
+  "Cache Deception",
+  "Cache Poisoning",
+  "Local File Inclusion (LFI)",
+  "Server Side Request Forgery (SSRF)",
+  "Hardcoded Credential Exposure",
+  "Remote Code Execution (RCE)",
+  "Authentication Failures",
+  "Recon / Scanner Indicators",
+  "SQL Injection",
+  "Blind SQL Injection"
+];
+
+fnThreat.innerHTML = THREATS.map(t => `<option>${t}</option>`).join('');
+
+function pill(sev) {
+  const c = 'pill sev-' + (sev || 'Low');
+  return `<span class="${c}">${sev || ''}</span>`;
+}
+
+function escapeHtml(value) {
+  return (value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function extractRaw(d) {
+  if (!d) return '';
+  if (d.raw) return String(d.raw);
+  if (d.raw_payload) {
+    try {
+      const obj = JSON.parse(d.raw_payload);
+      if (typeof obj === 'string') return obj;
+      if (obj && obj.raw) return String(obj.raw);
+      return JSON.stringify(obj);
+    } catch (err) {
+      return String(d.raw_payload);
+    }
+  }
+  return d.request || d.url || d.evidence || '';
+}
+
+async function sendFeedback(id, label, notes) {
+  await fetch('/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ detection_id: id, label, notes })
+  });
+}
+
+async function sendFnFeedback() {
+  const raw = fnRaw.value.trim();
+  if (!raw) { fnStatus.textContent = 'Provide raw log first.'; return; }
+  fnStatus.textContent = 'Submitting FN…';
+  await fetch('/feedback/fn', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      raw,
+      threat_type: fnThreat.value,
+      severity: fnSeverity.value,
+      notes: fnNotes.value
+    })
+  });
+  await rebuildMemory();
+  fnStatus.textContent = 'Saved.';
+  fnRaw.value = '';
+  fnNotes.value = '';
+}
+
+async function rebuildMemory() {
+  const res = await fetch('/memory/rebuild', { method: 'POST' });
+  const json = await res.json();
+  memoryTag.textContent = `Memory: ${json.examples || 0}`;
+}
+
+async function loadRuntimeSettings() {
+  const res = await fetch('/runtime/settings');
+  if (!res.ok) return;
+  const json = await res.json();
+  const eff = json.effective || {};
+  ollamaEndpointEl.value = eff.ollama_endpoint || '';
+  ollamaModelEl.value = eff.ollama_model || '';
+}
+
+async function saveRuntimeSettings() {
+  runtimeStatus.textContent = 'Saving…';
+  const payload = {
+    ollama_endpoint: ollamaEndpointEl.value,
+    ollama_model: ollamaModelEl.value
+  };
+  const res = await fetch('/runtime/settings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  runtimeStatus.textContent = res.ok ? 'Saved.' : 'Error.';
+}
+
+function render() {
+  const q = searchEl.value.toLowerCase();
+  const sev = severityEl.value;
+  const thr = threatEl.value;
+  const filtered = data.filter(d => {
+    if (viewModeEl.value === 'detections') {
+      if (sev && d.severity !== sev) return false;
+      if (thr && d.threat_type !== thr) return false;
+    }
+    if (!q) return true;
+    const rawText = extractRaw(d);
+    const bag = `${d.title || ''} ${d.threat_type || ''} ${d.description || ''} ${d.evidence || ''} ${d.source_ip || ''} ${d.source_file || ''} ${d.url || ''} ${rawText}`.toLowerCase();
+    return bag.includes(q);
+  });
+
+  const isDetections = viewModeEl.value === 'detections';
+
+  if (!filtered.length) {
+    let msg = 'No detections loaded yet.';
+    if (viewModeEl.value === 'events') {
+      msg = 'No events loaded yet. Run Detect or Detect File to populate events.';
+    } else if (viewModeEl.value === 'clean') {
+      msg = 'No clean events found. Run Detect or Detect File, then mark FPs if needed.';
+    }
+    rowsEl.innerHTML = `<tr><td colspan="8" class="muted">${msg}</td></tr>`;
+    metaEl.textContent = `${filtered.length} shown / ${data.length} loaded`;
+    return;
+  }
+
+  rowsEl.innerHTML = filtered.map(d => {
+    const threatName = d.threat_type || (d.is_threat ? 'Suspicious' : 'None');
+    const title = d.title || threatName;
+    const rawText = extractRaw(d);
+    const rawCell = rawText ? `<details><summary>View</summary><pre>${escapeHtml(rawText)}</pre></details>` : '';
+    return `
+    <tr class="row">
+      <td>${d.created_at || ''}</td>
+      <td>${title}</td>
+      <td>${threatName}</td>
+      <td>${pill(d.severity || '')}</td>
+      <td>${d.source_ip || ''}</td>
+      <td>${(d.source_file || '').split(/[/\\\\]/).pop()}</td>
+      <td>${rawCell}</td>
+      <td>
+        ${isDetections ? `
+        <div class="actions">
+          <input class="note" id="note-${d.id}" placeholder="notes" />
+          <button class="fb-btn fb-tp" data-id="${d.id}" data-label="tp">TP</button>
+          <button class="fb-btn fb-fp" data-id="${d.id}" data-label="fp">FP</button>
+          <button class="fb-btn fb-fn" data-id="${d.id}" data-label="fn">FN</button>
+        </div>` : '<span class="muted">—</span>'}
+      </td>
+    </tr>
+  `; }).join('');
+
+  metaEl.textContent = `${filtered.length} shown / ${data.length} loaded`;
+
+  if (isDetections) {
+    document.querySelectorAll('.fb-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.id);
+        const label = btn.dataset.label;
+        const noteEl = document.getElementById(`note-${id}`);
+        const notes = noteEl ? noteEl.value : '';
+        await sendFeedback(id, label, notes);
+        await rebuildMemory();
+        btn.textContent = 'Saved';
+        setTimeout(() => { btn.textContent = label.toUpperCase(); }, 800);
+      });
+    });
+  }
+}
+
+async function load() {
+  const mode = viewModeEl.value;
+  if (mode === 'detections') {
+    const res = await fetch('/detections?limit=400');
+    data = res.ok ? await res.json() : [];
+    const threats = Array.from(new Set(data.map(d => d.threat_type).filter(Boolean))).sort();
+    threatEl.innerHTML = '<option value="">All threats</option>' + threats.map(t => `<option>${t}</option>`).join('');
+  } else if (mode === 'events') {
+    const res = await fetch('/events?limit=400');
+    data = res.ok ? await res.json() : [];
+    threatEl.innerHTML = '<option value="">All threats</option>';
+  } else {
+    const res = await fetch('/events?limit=400&only_clean=true');
+    data = res.ok ? await res.json() : [];
+    threatEl.innerHTML = '<option value="">All threats</option>';
+  }
+  render();
+}
+
+async function detectRaw() {
+  const raw = rawEl.value.trim();
+  if (!raw) return;
+  detectStatus.textContent = 'Detecting…';
+  const res = await fetch('/detect', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ raw })
+  });
+  detectStatus.textContent = res.ok ? 'Done' : 'Error';
+  await load();
+}
+
+async function detectFile() {
+  if (!fileEl.files.length) return;
+  const file = fileEl.files[0];
+  fileStatus.textContent = 'Uploading…';
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch('/detect/file', { method: 'POST', body: form });
+  fileStatus.textContent = res.ok ? 'Done' : 'Error';
+  await load();
+}
+
+searchEl.addEventListener('input', render);
+severityEl.addEventListener('change', render);
+threatEl.addEventListener('change', render);
+viewModeEl.addEventListener('change', load);
+refreshBtn.addEventListener('click', load);
+detectRawBtn.addEventListener('click', detectRaw);
+detectFileBtn.addEventListener('click', detectFile);
+fnSubmit.addEventListener('click', sendFnFeedback);
+saveRuntimeBtn.addEventListener('click', saveRuntimeSettings);
+
+load();
+loadRuntimeSettings();
+</script>
+</body>
+</html>

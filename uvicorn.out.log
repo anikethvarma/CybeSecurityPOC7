@@ -1,0 +1,30 @@
+INFO:     127.0.0.1:56788 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56788 - "GET /assets/index-DQsUXnlZ.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:52406 - "GET /assets/index-2yBZn8wT.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:52406 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64095 - "GET /api/v1/records?page=1&page_size=25&threat_state=all HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50555 - "GET /api/v1/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59461 - "GET /api/v1/files?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49919 - "GET /api/v1/patterns?limit=80 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60118 - "GET /api/v1/platform-settings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60120 - "GET /api/v1/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61380 - "GET /api/v1/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61380 - "GET /api/v1/files?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61380 - "GET /api/v1/patterns?limit=80 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61380 - "GET /api/v1/records?page=1&page_size=25&threat_state=all HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56031 - "GET /api/v1/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53177 - "GET /api/v1/files?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55651 - "GET /api/v1/records?page=1&page_size=25&threat_state=all HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58740 - "GET /api/v1/patterns?limit=80 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /api/v1/files?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50486 - "GET /api/v1/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60141 - "GET /api/v1/patterns?limit=80 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54421 - "GET /api/v1/records?page=1&page_size=25&threat_state=all HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54171 - "GET /api/v1/files?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58779 - "GET /api/v1/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54751 - "GET /api/v1/patterns?limit=80 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58779 - "GET /api/v1/records?page=1&page_size=25&threat_state=all HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64016 - "GET /api/v1/files?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/v1/records?page=1&page_size=25&threat_state=all HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50476 - "GET /api/v1/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49558 - "GET /api/v1/patterns?limit=80 HTTP/1.1" 200 OK
